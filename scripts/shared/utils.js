@@ -155,14 +155,20 @@ function sendDirectMessage(target, message, formatterFn) {
     safeMessage = formatterFn(safeMessage);
   }
 
-  execFileSync("openclaw", [
-    "message",
-    "send",
-    "--target",
-    target,
-    "--message",
-    safeMessage,
-  ]);
+  try {
+    execFileSync("openclaw", [
+      "message",
+      "send",
+      "--target",
+      target,
+      "--message",
+      safeMessage,
+    ]);
+  } catch (execError) {
+    const stderr = execError.stderr ? execError.stderr.toString().trim() : "";
+    const detail = stderr || execError.message;
+    throw new Error(`Failed to send message via openclaw: ${detail}`);
+  }
 }
 
 module.exports = {
