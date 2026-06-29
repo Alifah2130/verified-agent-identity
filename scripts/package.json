@@ -3,7 +3,7 @@
   "version": "0.0.2",
   "description": "Billions OpenClaw verification skill",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest --coverage"
   },
   "keywords": [
     "identity",
@@ -19,5 +19,8 @@
     "ethers": "^6.13.4",
     "shell-quote": "^1.8.3",
     "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2"
   }
 }
