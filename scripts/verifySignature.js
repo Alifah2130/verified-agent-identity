@@ -6,8 +6,8 @@ async function main() {
   try {
     const args = parseArgs();
 
-    if (!args.token) {
-      console.error("Error: --token parameters is required");
+    if (!args.did || !args.token) {
+      console.error("Error: --did and --token parameters are required");
       console.error(
         "Usage: node scripts/verifySignature.js --did <did> --token <token>",
       );
@@ -27,10 +27,29 @@ async function main() {
     // Create DID resolver that fetches from remote resolver
     const resolveDIDDocument = {
       resolve: async (did) => {
-        const resp = await fetch(
-          `https://resolver.privado.id/1.0/identifiers/${did}`,
-        );
-        const didResolutionRes = await resp.json();
+        let resp;
+        try {
+          resp = await fetch(
+            `https://resolver.privado.id/1.0/identifiers/${did}`,
+          );
+        } catch (fetchError) {
+          throw new Error(
+            `Failed to reach DID resolver for ${did}: ${fetchError.message}`,
+          );
+        }
+        if (!resp.ok) {
+          throw new Error(
+            `DID resolver returned HTTP ${resp.status} for ${did}`,
+          );
+        }
+        let didResolutionRes;
+        try {
+          didResolutionRes = await resp.json();
+        } catch (parseError) {
+          throw new Error(
+            `DID resolver returned invalid JSON for ${did}: ${parseError.message}`,
+          );
+        }
         return didResolutionRes;
       },
     };

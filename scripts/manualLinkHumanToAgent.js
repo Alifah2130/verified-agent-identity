@@ -15,7 +15,15 @@ async function main() {
       process.exit(1);
     }
 
-    const challenge = JSON.parse(args.challenge);
+    let challenge;
+    try {
+      challenge = JSON.parse(args.challenge);
+    } catch (parseError) {
+      console.error(
+        `Error: --challenge must be valid JSON: ${parseError.message}`,
+      );
+      process.exit(1);
+    }
     const url = await createPairing(challenge, args.did);
 
     console.log(url);
