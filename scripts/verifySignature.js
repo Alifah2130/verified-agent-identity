@@ -6,8 +6,8 @@ async function main() {
   try {
     const args = parseArgs();
 
-    if (!args.token) {
-      console.error("Error: --token parameters is required");
+    if (!args.did || !args.token) {
+      console.error("Error: --did and --token parameters are required");
       console.error(
         "Usage: node scripts/verifySignature.js --did <did> --token <token>",
       );
@@ -50,9 +50,7 @@ async function main() {
     // Verify the challenge matches
     const payload = basicMessage.body;
     if (payload.message !== challenge) {
-      console.error(
-        `Error: Invalid signature: challenge mismatch ${payload.message} !== ${challenge}`,
-      );
+      console.error("Error: Verification failed: challenge mismatch");
       process.exit(1);
     }
 
