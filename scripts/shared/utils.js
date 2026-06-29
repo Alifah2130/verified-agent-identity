@@ -165,6 +165,50 @@ function sendDirectMessage(target, message, formatterFn) {
   ]);
 }
 
+/**
+ * Resolves a DID entry from storage by specific DID or returns the default.
+ * Throws if no entry is found.
+ */
+async function resolveDidEntry(didsStorage, did) {
+  const entry = did
+    ? await didsStorage.find(did)
+    : await didsStorage.getDefault();
+
+  if (!entry) {
+    const errorMsg = did
+      ? `No DID ${did} found`
+      : "No default DID found. Create one with createNewEthereumIdentity.js";
+    throw new Error(errorMsg);
+  }
+
+  return entry;
+}
+
+/**
+ * Validates that all required argument keys are present.
+ * Exits with a usage message if any are missing.
+ */
+function requireArgs(args, requiredKeys, usageMessage) {
+  const missing = requiredKeys.filter((key) => !args[key]);
+  if (missing.length > 0) {
+    console.error(
+      `Error: missing required argument(s): ${missing.map((k) => `--${k}`).join(", ")}`,
+    );
+    console.error(`Usage: ${usageMessage}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * Wraps a script's main function with standard error handling.
+ */
+function runScript(fn) {
+  fn().catch((error) => {
+    console.error(formatError(error));
+    process.exit(1);
+  });
+}
+
 module.exports = {
   normalizeKey,
   addHexPrefix,
@@ -178,4 +222,7 @@ module.exports = {
   urlFormating,
   codeFormating,
   sendDirectMessage,
+  resolveDidEntry,
+  requireArgs,
+  runScript,
 };

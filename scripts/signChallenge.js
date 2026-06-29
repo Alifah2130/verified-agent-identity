@@ -7,13 +7,15 @@ const {
 const { getInitializedRuntime } = require("./shared/bootstrap");
 const {
   parseArgs,
-  formatError,
   outputSuccess,
   createDidDocument,
   getAuthResponseMessage,
   buildEthereumAddressFromDid,
   sendDirectMessage,
   codeFormating,
+  resolveDidEntry,
+  requireArgs,
+  runScript,
 } = require("./shared/utils");
 const { buildJsonAttestation } = require("./shared/attestation");
 
@@ -50,47 +52,24 @@ async function signChallenge(challenge, entry, kms) {
 }
 
 async function main() {
-  try {
-    const args = parseArgs();
+  const args = parseArgs();
+  requireArgs(args, ["to", "challenge"],
+    "node scripts/signChallenge.js --to <sender> --challenge <challenge> [--did <did>]",
+  );
 
-    if (!args.to || !args.challenge) {
-      console.error("Error: --to and --challenge are required");
-      console.error(
-        "Usage: node scripts/signChallenge.js --to <sender> --challenge <challenge> [--did <did>]",
-      );
-      process.exit(1);
-    }
+  const { kms, didsStorage } = await getInitializedRuntime();
+  const entry = await resolveDidEntry(didsStorage, args.did);
 
-    const { kms, didsStorage } = await getInitializedRuntime();
+  const challenge = JSON.parse(args.challenge);
+  const tokenString = await signChallenge(challenge, entry, kms);
 
-    // Get DID entry - either specific DID or default
-    const entry = args.did
-      ? await didsStorage.find(args.did)
-      : await didsStorage.getDefault();
+  sendDirectMessage(args.to, tokenString, codeFormating);
 
-    if (!entry) {
-      const errorMsg = args.did
-        ? `No DID ${args.did} found`
-        : "No default DID found";
-      console.error(errorMsg);
-      process.exit(1);
-    }
-
-    const challenge = JSON.parse(args.challenge);
-    const tokenString = await signChallenge(challenge, entry, kms);
-
-    sendDirectMessage(args.to, tokenString, codeFormating);
-
-    outputSuccess({ success: true });
-  } catch (error) {
-    console.error(formatError(error));
-    process.exit(1);
-  }
+  outputSuccess({ success: true });
 }
 
 module.exports = { signChallenge };
 
-// Run main if this script is executed directly (not imported as a module)
 if (require.main === module) {
-  main();
+  runScript(main);
 }
